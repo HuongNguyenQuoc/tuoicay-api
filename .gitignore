@@ -12,13 +12,13 @@
 Thumbs.db
 .DS_Store
 
-# ---- Python ----
-__pycache__/
-*.py[cod]
-.venv/
-.pytest_cache/
-.coverage
-htmlcov/
+# ---- Java / Maven ----
+target/
+*.jar
+*.war
+*.log
+.idea/
+*.iml
 
 # ---- Ảnh người dùng tải lên và ảnh mẫu ----
 storage/
