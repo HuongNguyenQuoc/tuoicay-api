@@ -7,7 +7,7 @@ services:
         - "5432:5432"
     environment:
       POSTGRES_DB: tramvuon
-      POSTGRES_USER: pg_tramvuon
+      POSTGRES_USER: tramvuon
       POSTGRES_PASSWORD: huongquoc1
     volumes:
       - pgdata:/var/lib/postgresql/data

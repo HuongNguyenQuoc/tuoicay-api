@@ -1,0 +1,20 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: tramvuon-api
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/tramvuon}
+    username: ${DB_USERNAME:tramvuon}
+    password: ${DB_PASSWORD:huongquoc1}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
