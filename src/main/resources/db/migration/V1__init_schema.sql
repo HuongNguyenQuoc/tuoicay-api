@@ -34,6 +34,7 @@ CREATE TABLE email_logs (
     status varchar(10) NOT NULL CHECK (status IN ('sent', 'failed')),
     error text
 );
+CREATE INDEX idx_email_logs_user_sent ON email_logs (user_id, sent_at DESC);
 
 -- 4. model_versions: phiên bản model AI (1 version – n analyses)
 CREATE TABLE model_versions (
@@ -68,6 +69,7 @@ CREATE TABLE devices (
     mist_mode smallint NOT NULL DEFAULT 1 CHECK ( mist_mode BETWEEN 1 AND 3),
     last_seen_at timestamptz
 );
+CREATE INDEX idx_devices_user ON devices (user_id);
 
 -- 7. analyses: mỗi lần phân tích 1 ảnh
 CREATE TABLE analyses
@@ -95,6 +97,8 @@ CREATE TABLE analyses
     duration_ms        integer      NOT NULL,
     created_at         timestamptz  NOT NULL DEFAULT now()
 );
+CREATE INDEX idx_analyses_user_created ON analyses (user_id, created_at DESC);
+CREATE INDEX idx_analyses_device_created ON analyses (device_id);
 
 -- 8. device_commands: lệnh gửi xuống Pico + câu trả lời (ACK)
 CREATE TABLE device_commands (
@@ -106,6 +110,8 @@ CREATE TABLE device_commands (
     ack_text text,
     ack_at timestamptz
 );
+CREATE INDEX idx_device_commands_device_sent ON device_commands (device_id, sent_at DESC);
+CREATE INDEX idx_device_commands_analysis ON device_commands (analysis_id);
 
 -- 9. leaf_detections: từng lá trong ảnh (1 analysis – n lá)
 CREATE TABLE leaf_detections (
@@ -122,6 +128,7 @@ CREATE TABLE leaf_detections (
                                  disease_class      varchar(40) NOT NULL REFERENCES disease_classes (code),
                                  disease_class_prob real        NOT NULL
 );
+CREATE UNIQUE INDEX uq_leaf_detections_analysis_leaf ON leaf_detections (analysis_id, leaf_index);
 
 -- 10. sensor_readings: số liệu cảm biến Pico gửi lên (1 device – n dòng)
 CREATE TABLE sensor_readings (
@@ -146,3 +153,4 @@ CREATE TABLE sensor_readings (
                                  uptime_s     integer     NOT NULL,
                                  raw          jsonb       NOT NULL
 );
+CREATE INDEX idx_sensor_readings_device_time ON sensor_readings (device_id, recorded_at DESC);
