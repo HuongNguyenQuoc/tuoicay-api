@@ -1,0 +1,22 @@
+-- V2: Nạp 15 lớp bệnh (khớp nhãn model trong ai/config.py)
+INSERT INTO disease_classes (code, crop, name_vi, lcd_text, short_code, is_healthy, mist_mode)
+VALUES ('Pepper_Bacterial_spot', 'pepper', 'Ớt chuông – Đốm vi khuẩn', 'Ot - dom vi khuan', 'PBS', false, 2),
+       ('Pepper_healthy', 'pepper', 'Ớt chuông – Khoẻ mạnh', 'Ot - khoe', '---', true, 1),
+       ('Potato_Early_blight', 'potato', 'Khoai tây – Đốm vòng (bệnh sớm)', 'Khoai tay - dom vong (benh som)', 'PEB',
+        false, 2),
+       ('Potato_Late_blight', 'potato', 'Khoai tây – Mốc sương (bệnh muộn)', 'Khoai tay - moc suong (benh muon)', 'PLB',
+        false, 2),
+       ('Potato_healthy', 'potato', 'Khoai tây – Khoẻ mạnh', 'Khoai tay - khoe', '---', true, 1),
+       ('Tomato_Bacterial_spot', 'tomato', 'Cà chua – Đốm vi khuẩn', 'Ca chua - dom vi khuan', 'TBS', false, 2),
+       ('Tomato_Early_blight', 'tomato', 'Cà chua – Đốm vòng (bệnh sớm)', 'Ca chua - dom vong (benh som)', 'TEB', false,
+        2),
+       ('Tomato_Late_blight', 'tomato', 'Cà chua – Mốc sương (bệnh muộn)', 'Ca chua - moc suong (benh muon)', 'TLB',
+        false, 2),
+       ('Tomato_Leaf_Mold', 'tomato', 'Cà chua – Nấm mốc lá', 'Ca chua - nam moc la', 'TLM', false, 2),
+       ('Tomato_Mosaic', 'tomato', 'Cà chua – Virus khảm lá', 'Ca chua - virus kham la', 'TMV', false, 1),
+       ('Tomato_Septoria', 'tomato', 'Cà chua – Đốm lá Septoria', 'Ca chua - dom la Septoria', 'TSL', false, 2),
+       ('Tomato_Spider_mites', 'tomato', 'Cà chua – Nhện đỏ', 'Ca chua - nhen do', 'TSM', false, 3),
+       ('Tomato_Target_Spot', 'tomato', 'Cà chua – Đốm mục tiêu', 'Ca chua - dom muc tieu', 'TTS', false, 2),
+       ('Tomato_Yellow_Curl', 'tomato', 'Cà chua – Virus xoăn vàng lá', 'Ca chua - virus xoan vang la', 'TYC', false,
+        1),
+       ('Tomato_healthy', 'tomato', 'Cà chua – Khoẻ mạnh', 'Ca chua - khoe', '---', true, 1);
