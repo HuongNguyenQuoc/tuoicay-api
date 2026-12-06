@@ -26,3 +26,6 @@ storage/
 *.jpeg
 *.png
 *.webp
+
+.postman/
+postman/
