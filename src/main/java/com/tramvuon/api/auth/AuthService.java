@@ -3,7 +3,7 @@ package com.tramvuon.api.auth;
 import com.tramvuon.api.security.JwtService;
 import com.tramvuon.api.user.User;
 import com.tramvuon.api.user.UserRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
