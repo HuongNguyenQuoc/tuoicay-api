@@ -1,6 +1,8 @@
 package com.tramvuon.api.auth;
 
 import com.tramvuon.api.security.JwtService;
+import com.tramvuon.api.settings.UserSettings;
+import com.tramvuon.api.settings.UserSettingsRepository;
 import com.tramvuon.api.user.User;
 import com.tramvuon.api.user.UserRepository;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,9 +19,11 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final UserSettingsRepository userSettingsRepository;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+    public AuthService(UserRepository userRepository, UserSettingsRepository userSettingsRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
         this.userRepository = userRepository;
+        this.userSettingsRepository = userSettingsRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
     }
@@ -34,6 +38,7 @@ public class AuthService {
         String hash = passwordEncoder.encode(request.password());
         User user = new User(email, hash, request.gardenName().trim());
         user = userRepository.save(user);
+        userSettingsRepository.save(new UserSettings(user.getId()));
 
         return toResponse(user);
     }
