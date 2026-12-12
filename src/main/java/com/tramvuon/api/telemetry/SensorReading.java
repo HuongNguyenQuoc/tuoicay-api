@@ -80,24 +80,12 @@ public class SensorReading {
         return id;
     }
 
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
     public Integer getDeviceId() {
         return deviceId;
     }
 
-    public void setDeviceId(Integer deviceId) {
-        this.deviceId = deviceId;
-    }
-
     public Instant getRecordedAt() {
         return recordedAt;
-    }
-
-    public void setRecordedAt(Instant recordedAt) {
-        this.recordedAt = recordedAt;
     }
 
     public short getMoisture() {
@@ -232,7 +220,4 @@ public class SensorReading {
         return raw;
     }
 
-    public void setRaw(String raw) {
-        this.raw = raw;
-    }
 }
