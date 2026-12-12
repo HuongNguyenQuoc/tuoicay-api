@@ -1,14 +1,14 @@
 package com.tramvuon.api.telemetry;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tramvuon.api.device.Device;
 import com.tramvuon.api.device.DeviceRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalTime;
 
@@ -19,14 +19,14 @@ public class TelemetryService {
 
     private final DeviceRepository deviceRepository;
     private final SensorReadingRepository sensorReadingRepository;
-    private final ObjectMapper objectMapper;
+    private final JsonMapper jsonMapper;
 
     public TelemetryService(DeviceRepository deviceRepository,
                             SensorReadingRepository sensorReadingRepository,
-                            ObjectMapper objectMapper) {
+                            JsonMapper jsonMapper) {
         this.deviceRepository = deviceRepository;
         this.sensorReadingRepository = sensorReadingRepository;
-        this.objectMapper = objectMapper;
+        this.jsonMapper = jsonMapper;
     }
 
     @Transactional
@@ -38,8 +38,8 @@ public class TelemetryService {
 
         JsonNode json;
         try {
-            json = objectMapper.readTree(payload);
-        } catch (JsonProcessingException e) {
+            json = jsonMapper.readTree(payload);
+        } catch (JacksonException e) {
             log.warn("Invalid telemetry JSON from {}: {}", topicPrefix, e.getOriginalMessage());
             return;
         }
@@ -54,12 +54,12 @@ public class TelemetryService {
         reading.setTankLevel(json.hasNonNull("tank_level") ? (short) json.get("tank_level").asInt() : null);
         reading.setTankEmpty(json.path("tank_empty").asBoolean());
         reading.setPump(json.path("pump").asBoolean());
-        reading.setPumpState(json.path("pump_state").asText("off"));
+        reading.setPumpState(json.path("pump_state").asString("off"));
         reading.setPulses((short) json.path("pulses").asInt());
         reading.setMist(json.path("mist").asBoolean());
         reading.setMistMode((short) json.path("mist_mode").asInt());
-        reading.setMistReason(json.path("mist_reason").asText("waiting"));
-        reading.setDeviceTime(json.hasNonNull("time") ? LocalTime.parse(json.get("time").asText()) : null);
+        reading.setMistReason(json.path("mist_reason").asString("waiting"));
+        reading.setDeviceTime(json.hasNonNull("time") ? LocalTime.parse(json.get("time").asString()) : null);
         reading.setUptimeS(json.path("uptime_s").asInt());
 
         sensorReadingRepository.save(reading);

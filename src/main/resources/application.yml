@@ -5,6 +5,12 @@ spring:
   application:
     name: tramvuon-api
 
+  # Java 21+ virtual threads: mỗi request chạy trên 1 luồng ảo nhẹ, chờ DB/mạng không giữ luồng thật.
+  # Java 25 không còn "ghim" luồng ảo khi gặp synchronized → bật an toàn (quan trọng cho SSE sau này).
+  threads:
+    virtual:
+      enabled: true
+
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/tramvuon}
     username: ${DB_USERNAME:tramvuon}
