@@ -1,5 +1,6 @@
 package com.tramvuon.api.mqtt;
 
+import com.tramvuon.api.telemetry.TelemetryService;
 import jakarta.annotation.PreDestroy;
 import org.eclipse.paho.client.mqttv3.*;
 import org.slf4j.LoggerFactory;
@@ -21,11 +22,13 @@ public class MqttConnector implements MqttCallbackExtended {
     private final MqttClient client;
     private final MqttConnectOptions options;
     private final MqttProperties props;
+    private final TelemetryService telemetryService;
 
-    public MqttConnector(MqttClient client, MqttConnectOptions options, MqttProperties props) {
+    public MqttConnector(MqttClient client, MqttConnectOptions options, MqttProperties props, TelemetryService telemetryService) {
         this.client = client;
         this.options = options;
         this.props = props;
+        this.telemetryService = telemetryService;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -61,7 +64,22 @@ public class MqttConnector implements MqttCallbackExtended {
     @Override
     public void messageArrived(String topic, MqttMessage message) {
         String payload = new String(message.getPayload(), StandardCharsets.UTF_8);
-        log.info("MQTT << {} : {}", topic, payload);
+
+        int slash = topic.lastIndexOf('/');
+        if (slash < 0) {
+            return;
+        }
+        String prefix = topic.substring(0, slash);
+        String type = topic.substring(slash + 1);
+
+        try {
+            switch (type) {
+                case "telemetry" -> telemetryService.saveTelemetry(prefix, payload);
+                default -> { }
+            }
+        } catch (RuntimeException e) {
+            log.error("MQTT failed to process message from {}: {}", topic, e.getMessage());
+        }
     }
 
     @Override
