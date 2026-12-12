@@ -5,6 +5,10 @@ spring:
   application:
     name: tramvuon-api
 
+  # App dùng JWT + bảng users riêng → tắt user mẫu "user / mật khẩu ngẫu nhiên" Spring Boot tự tạo
+  autoconfigure:
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+
   # Java 21+ virtual threads: mỗi request chạy trên 1 luồng ảo nhẹ, chờ DB/mạng không giữ luồng thật.
   # Java 25 không còn "ghim" luồng ảo khi gặp synchronized → bật an toàn (quan trọng cho SSE sau này).
   threads:
