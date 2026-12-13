@@ -12,7 +12,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 @Service
 public class SseService {
 
-    private static final long TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
+    private static final long TIMEOUT_MS = 30 * 60 * 1000L; // 30 minutes
 
     private final Map<Integer, List<SseEmitter>> emitters = new ConcurrentHashMap<>();
 
@@ -24,6 +24,11 @@ public class SseService {
         emitter.onTimeout(emitter::complete);
         emitter.onError(e -> remove(userId, emitter));
 
+        try {
+            emitter.send(SseEmitter.event().name("connected").data("ok"));
+        } catch (IOException _) {
+            remove(userId, emitter);
+        }
         return emitter;
     }
 
