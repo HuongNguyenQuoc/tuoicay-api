@@ -5,8 +5,10 @@ import com.tramvuon.api.device.DeviceRepository;
 import com.tramvuon.api.sse.SseService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -69,6 +71,16 @@ public class TelemetryService {
         sensorReadingRepository.save(reading);
         device.setLastSeenAt(reading.getRecordedAt());
         sseService.sendToUser(device.getUserId(), "telemetry", SensorReadingResponse.from(reading));
+    }
+
+    @Transactional(readOnly = true)
+    public SensorReadingResponse getLatest(Integer userId, Integer deviceId) {
+        if (deviceRepository.findByIdAndUserId(deviceId, userId).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Device not found");
+        }
+        return sensorReadingRepository.findFirstByDeviceIdOrderByRecordedAtDesc(deviceId)
+                .map(SensorReadingResponse::from)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No readings yet available"));
     }
 
     private static Float floatOrNull(JsonNode json, String field) {
