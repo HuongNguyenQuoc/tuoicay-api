@@ -50,6 +50,11 @@ public class TelemetryService {
             return;
         }
 
+        if (!json.hasNonNull("moisture")) {
+            log.warn("Telemetry JSON from {} missing required field 'moisture'", topicPrefix);
+            return;
+        }
+
         SensorReading reading = new SensorReading(device.getId(), payload);
         reading.setMoisture((short) json.path("moisture").asInt());
         reading.setSoilRaw((short) json.path("soil_raw").asInt());
