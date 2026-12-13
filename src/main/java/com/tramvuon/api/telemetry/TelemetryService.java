@@ -2,6 +2,7 @@ package com.tramvuon.api.telemetry;
 
 import com.tramvuon.api.device.Device;
 import com.tramvuon.api.device.DeviceRepository;
+import com.tramvuon.api.sse.SseService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -20,13 +21,16 @@ public class TelemetryService {
     private final DeviceRepository deviceRepository;
     private final SensorReadingRepository sensorReadingRepository;
     private final JsonMapper jsonMapper;
+    private final SseService sseService;
 
     public TelemetryService(DeviceRepository deviceRepository,
                             SensorReadingRepository sensorReadingRepository,
-                            JsonMapper jsonMapper) {
+                            JsonMapper jsonMapper,
+                            SseService sseService) {
         this.deviceRepository = deviceRepository;
         this.sensorReadingRepository = sensorReadingRepository;
         this.jsonMapper = jsonMapper;
+        this.sseService = sseService;
     }
 
     @Transactional
@@ -64,6 +68,7 @@ public class TelemetryService {
 
         sensorReadingRepository.save(reading);
         device.setLastSeenAt(reading.getRecordedAt());
+        sseService.sendToUser(device.getUserId(), "telemetry", SensorReadingResponse.from(reading));
     }
 
     private static Float floatOrNull(JsonNode json, String field) {
