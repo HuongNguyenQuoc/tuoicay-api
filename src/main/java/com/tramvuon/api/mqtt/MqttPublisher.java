@@ -25,7 +25,7 @@ public class MqttPublisher {
 
     public void publish(String topic, String payload) {
         if (client == null || !client.isConnected()) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "MQTT client not connected, cannot publish to {}");
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "MQTT client not connected, cannot publish to " + topic);
         }
 
         MqttMessage message = new MqttMessage(payload.getBytes(StandardCharsets.UTF_8));
