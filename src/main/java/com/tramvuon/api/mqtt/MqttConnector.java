@@ -1,5 +1,7 @@
 package com.tramvuon.api.mqtt;
 
+import com.tramvuon.api.command.CommandService;
+import com.tramvuon.api.device.DeviceStatusService;
 import com.tramvuon.api.telemetry.TelemetryService;
 import jakarta.annotation.PreDestroy;
 import org.eclipse.paho.client.mqttv3.*;
@@ -23,12 +25,19 @@ public class MqttConnector implements MqttCallbackExtended {
     private final MqttConnectOptions options;
     private final MqttProperties props;
     private final TelemetryService telemetryService;
+    private final CommandService commandService;
+    private final DeviceStatusService deviceStatusService;
 
-    public MqttConnector(MqttClient client, MqttConnectOptions options, MqttProperties props, TelemetryService telemetryService) {
+    public MqttConnector(MqttClient client, MqttConnectOptions options, MqttProperties props,
+                         TelemetryService telemetryService,
+                         CommandService commandService,
+                         DeviceStatusService deviceStatusService) {
         this.client = client;
         this.options = options;
         this.props = props;
         this.telemetryService = telemetryService;
+        this.commandService = commandService;
+        this.deviceStatusService = deviceStatusService;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -75,6 +84,8 @@ public class MqttConnector implements MqttCallbackExtended {
         try {
             switch (type) {
                 case "telemetry" -> telemetryService.saveTelemetry(prefix, payload);
+                case "ack" -> commandService.handleAck(prefix, payload);
+                case "status" -> deviceStatusService.handleStatus(prefix, payload);
                 default -> { }
             }
         } catch (RuntimeException e) {
