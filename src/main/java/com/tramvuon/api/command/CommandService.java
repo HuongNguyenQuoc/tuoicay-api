@@ -22,7 +22,7 @@ public class CommandService {
     private static final Logger logger = LoggerFactory.getLogger(CommandService.class);
 
     private static final Pattern ALLOWED_COMMANDS = Pattern.compile(
-            "^(MIST:[1-3]|UNLOCK|TIME:([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d|AI:[^#\\r\\n]+\\|[^#\\r\\n]+)$"
+            "^(MIST:[1-3]|UNLOCK|TIME:([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d|AI:[^#\\r\\n]*)$"
     );
 
     /** Pico's success reply to MIST:n, e.g. "MIST OK 2". */
@@ -57,6 +57,27 @@ public class CommandService {
         String payload = command + "#" + saved.getId();
         mqttPublisher.publish(topic, payload);
         return saved;
+    }
+
+    /**
+     * Command sent by the SYSTEM (e.g. after an analysis), not by a user request.
+     * Call it OUTSIDE a transaction: save() commits the row first, so a fast ACK from the Pico can always find it.
+     * Never throws: if MQTT is down, the row is removed and false is returned.
+     */
+    public boolean sendSystemCommand(Device device, Integer analysisId, String command) {
+        if (command.length() > 90 || !ALLOWED_COMMANDS.matcher(command).matches()) {
+            logger.warn("Refusing invalid system command for device {}: {}", device.getId(), command);
+            return false;
+        }
+        DeviceCommand saved = deviceCommandRepository.save(new DeviceCommand(device.getId(), analysisId, command));
+        try {
+            mqttPublisher.publish(device.getTopicPrefix() + "/cmd", command + "#" + saved.getId());
+            return true;
+        } catch (ResponseStatusException e) {
+            logger.warn("Could not send {} to device {}: {}", command, device.getId(), e.getReason());
+            deviceCommandRepository.delete(saved);
+            return false;
+        }
     }
 
     @Transactional(readOnly = true)

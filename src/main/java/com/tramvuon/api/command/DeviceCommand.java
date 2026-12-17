@@ -34,7 +34,13 @@ public class DeviceCommand {
     }
 
     public DeviceCommand(Integer deviceId, String command) {
+        this(deviceId, null, command);
+    }
+
+    /** analysisId = the analysis that caused this command (AI result → MIST/AI), or null for a manual command. */
+    public DeviceCommand(Integer deviceId, Integer analysisId, String command) {
         this.deviceId = deviceId;
+        this.analysisId = analysisId;
         this.command = command;
     }
 

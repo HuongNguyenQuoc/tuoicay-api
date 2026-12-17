@@ -10,4 +10,6 @@ public interface DeviceCommandRepository extends JpaRepository<DeviceCommand, In
     Optional<DeviceCommand> findByIdAndDeviceId(Integer id, Integer deviceId);
 
     List<DeviceCommand> findTop20ByDeviceIdOrderBySentAtDesc(Integer deviceId);
+
+    List<DeviceCommand> findByAnalysisIdOrderByIdAsc(Integer analysisId);
 }
