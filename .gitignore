@@ -21,7 +21,7 @@ target/
 *.iml
 
 # ---- Ảnh người dùng tải lên và ảnh mẫu ----
-storage/
+/storage/
 *.jpg
 *.jpeg
 *.png
