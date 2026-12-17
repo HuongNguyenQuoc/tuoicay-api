@@ -20,6 +20,11 @@ spring:
     username: ${DB_USERNAME:tramvuon}
     password: ${DB_PASSWORD:huongquoc1}
 
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+
   jpa:
     hibernate:
       ddl-auto: validate
@@ -40,3 +45,8 @@ app:
     username: ${MQTT_USERNAME:}
     password: ${MQTT_PASSWORD:}
     subscribe-topic: ${MQTT_SUBSCRIBE_TOPIC:tuoicaytt/#}
+  storage:
+    dir: ${STORAGE_DIR:storage/uploads}   # ảnh tải lên (storage/ đã nằm trong .gitignore)
+  ai:
+    mode: ${AI_MODE:mock}                 # mock = AI giả lập trong API | http = gọi tuoicay-ai
+    url: ${AI_URL:http://localhost:8000}
