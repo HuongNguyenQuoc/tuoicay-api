@@ -17,7 +17,7 @@ import java.util.*;
  * but seeded by the image bytes → the same photo always gives the same result.
  */
 @Component
-@ConditionalOnProperty(prefix = "app.ai", name = "mode", havingValue = "mock", matchIfMissing = true)
+@ConditionalOnProperty(prefix = "app.ai", name = "mode", havingValue = "mock")
 public class MockAiClient implements AiClient {
 
     static final String VERSION = "mock-1";

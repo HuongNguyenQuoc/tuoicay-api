@@ -16,7 +16,7 @@ import java.time.Duration;
 
 /** Real AI: POST multipart "image" to tuoicay-ai (FastAPI) at {app.ai.url}/predict → AiResult JSON. */
 @Component
-@ConditionalOnProperty(prefix = "app.ai", name = "mode", havingValue = "http")
+@ConditionalOnProperty(prefix = "app.ai", name = "mode", havingValue = "http", matchIfMissing = true)
 public class HttpAiClient implements AiClient {
 
     private final RestClient restClient;

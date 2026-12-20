@@ -48,5 +48,5 @@ app:
   storage:
     dir: ${STORAGE_DIR:storage/uploads}   # ảnh tải lên (storage/ đã nằm trong .gitignore)
   ai:
-    mode: ${AI_MODE:mock}                 # mock = AI giả lập trong API | http = gọi tuoicay-ai
+    mode: ${AI_MODE:http}                 # http = gọi tuoicay-ai (mặc định) | mock = AI giả lập trong API
     url: ${AI_URL:http://localhost:8000}
