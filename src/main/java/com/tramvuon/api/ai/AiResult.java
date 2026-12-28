@@ -13,7 +13,7 @@ import java.util.List;
  * </pre>
  *
  * @param brightness  mean brightness 0-255 (V channel of HSV)
- * @param leavesFound number of leaves the detector found (before filtering tiny ones / keeping the top 12)
+ * @param leavesFound number of detected regions before size filtering and any configured limit
  * @param leaves      leaves that were scored by the disease model
  */
 public record AiResult(
