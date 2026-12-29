@@ -5,30 +5,39 @@ spring:
   application:
     name: tramvuon-api
 
+    # Load environment variables
+    config:
+      import: "optional:file:./.env[.properties]"
+
+    # Select active environment
+    profiles:
+      active: ${SPRING_PROFILES_ACTIVE:local}
+
   # App dùng JWT + bảng users riêng → tắt user mẫu "user / mật khẩu ngẫu nhiên" Spring Boot tự tạo
   autoconfigure:
     exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
 
-  # Java 21+ virtual threads: mỗi request chạy trên 1 luồng ảo nhẹ, chờ DB/mạng không giữ luồng thật.
-  # Java 25 không còn "ghim" luồng ảo khi gặp synchronized → bật an toàn (quan trọng cho SSE sau này).
+  # Java virtual threads
   threads:
     virtual:
       enabled: true
 
-  datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/tramvuon}
-    username: ${DB_USERNAME:tramvuon}
-    password: ${DB_PASSWORD:huongquoc1}
-
+  # File upload configuration
   servlet:
     multipart:
       max-file-size: 10MB
       max-request-size: 11MB
 
+  # Hibernate
   jpa:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+
+  # Database migration
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
 
 springdoc:
   swagger-ui:
@@ -36,8 +45,8 @@ springdoc:
 
 app:
   jwt:
-    secret: ${JWT_SECRET:P6RtO2VSckxjtphdMr7f5Kxrps92VemfjBJiHv6/VRZb82CRqD05s8Y13EbhdYLs}
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:1440}
+
   mqtt:
     enabled: ${MQTT_ENABLED:true}
     broker-url: ${MQTT_BROKER_URL:tcp://broker.hivemq.com:1883}
@@ -45,8 +54,10 @@ app:
     username: ${MQTT_USERNAME:}
     password: ${MQTT_PASSWORD:}
     subscribe-topic: ${MQTT_SUBSCRIBE_TOPIC:tuoicaytt/#}
+
   storage:
     dir: ${STORAGE_DIR:storage/uploads}   # ảnh tải lên (storage/ đã nằm trong .gitignore)
+
   ai:
     mode: ${AI_MODE:http}                 # http = gọi tuoicay-ai (mặc định) | mock = AI giả lập trong API
     url: ${AI_URL:http://localhost:8000}
