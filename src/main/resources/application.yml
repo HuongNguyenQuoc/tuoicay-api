@@ -5,13 +5,13 @@ spring:
   application:
     name: tramvuon-api
 
-    # Load environment variables
-    config:
-      import: "optional:file:./.env[.properties]"
+  # Load environment variables
+  config:
+    import: "optional:file:./.env[.properties]"
 
-    # Select active environment
-    profiles:
-      active: ${SPRING_PROFILES_ACTIVE:local}
+  # Select active environment
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
 
   # App dùng JWT + bảng users riêng → tắt user mẫu "user / mật khẩu ngẫu nhiên" Spring Boot tự tạo
   autoconfigure:
