@@ -101,10 +101,11 @@ public class AnalysisService {
         String imagePath = storage.save(image, extension);
         long start = System.currentTimeMillis();
         Analysis analysis;
+        Map<String, DiseaseClass> classes;
         DiagnosisRules.Diagnosis d;
         try {
             AiResult ai = aiClient.analyze(image, "photo." + extension);
-            Map<String, DiseaseClass> classes = classesByCode();
+            classes = classesByCode();
             DiagnosisRules.Thresholds thresholds = thresholds(userId);
             d = DiagnosisRules.diagnose(ai, thresholds, classes.values());
             int durationMs = (int) (System.currentTimeMillis() - start);
