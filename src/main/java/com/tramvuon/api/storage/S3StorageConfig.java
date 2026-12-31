@@ -4,7 +4,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Primary;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
 
@@ -25,11 +24,9 @@ class S3StorageConfig {
     }
 
     @Bean
-    @Primary
-    ImageStorage s3ImageStorage(S3Client client, LocalStorageService local,
+    ImageStorage s3ImageStorage(S3Client client,
                                 @Value("${app.storage.s3.bucket}") String bucket,
-                                @Value("${app.storage.s3.owner}") String owner,
-                                @Value("${app.storage.s3.read-local-first}") boolean readLocalFirst) {
-        return new S3StorageService(client, local, bucket, owner, readLocalFirst);
+                                @Value("${app.storage.s3.owner}") String owner) {
+        return new S3StorageService(client, bucket, owner);
     }
 }

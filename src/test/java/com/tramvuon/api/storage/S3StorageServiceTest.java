@@ -1,7 +1,6 @@
 package com.tramvuon.api.storage;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 import org.springframework.http.MediaType;
 import org.springframework.http.MediaTypeFactory;
@@ -12,31 +11,15 @@ import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.*;
 
 import java.io.IOException;
-import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class S3StorageServiceTest {
     private final S3Client client = mock(S3Client.class);
-    private final LocalStorageService local;
-    private final ImageStorage storage;
-    private final Path directory;
     private final byte[] bytes = {1, 2, 3};
     private final String owner = "123456789012";
-
-    S3StorageServiceTest(@TempDir Path dir) {
-        directory = dir;
-        local = new LocalStorageService(dir.toString());
-        storage = new S3StorageService(client, local, "test-images", owner, true);
-    }
-
-    @Test
-    void keepsOldFilesLocal() throws IOException {
-        String path = local.save(bytes, "jpg");
-        assertArrayEquals(bytes, storage.load(path).getContentAsByteArray());
-        verifyNoInteractions(client);
-    }
+    private final ImageStorage storage = new S3StorageService(client, "test-images", owner);
 
     @Test
     void savesToUploadsAndDeletesTheSameKey() throws IOException {
@@ -91,26 +74,11 @@ class S3StorageServiceTest {
     }
 
     @Test
-    void canReadOnlyFromS3WithoutDeletingTheLocalCopy() throws IOException {
-        String path = local.save(bytes, "png");
-        var remoteOnly = new S3StorageService(client, local, "test-images", owner, false);
-        byte[] remote = {9};
-        when(client.getObjectAsBytes(any(GetObjectRequest.class))).thenReturn(
-                ResponseBytes.fromByteArray(GetObjectResponse.builder().build(), remote));
-        assertArrayEquals(remote, remoteOnly.load(path).getContentAsByteArray());
-        remoteOnly.delete(path);
-        assertTrue(local.load(path).exists());
-    }
-
-    @Test
-    void failedUploadDoesNotFallBackToLocalAndCleanupDoesNotMaskErrors() throws IOException {
+    void failedUploadReturnsBadGatewayAndCleanupDoesNotMaskErrors() {
         var denied = S3Exception.builder().statusCode(403).build();
         when(client.putObject(any(PutObjectRequest.class), any(RequestBody.class))).thenThrow(denied);
         assertEquals(502, assertThrows(ResponseStatusException.class,
                 () -> storage.save(bytes, "png")).getStatusCode().value());
-        try (var entries = java.nio.file.Files.list(directory)) {
-            assertTrue(entries.findAny().isEmpty());
-        }
         when(client.deleteObject(any(DeleteObjectRequest.class))).thenThrow(denied);
         assertDoesNotThrow(() -> storage.delete(ImageStorage.newPath("png")));
     }

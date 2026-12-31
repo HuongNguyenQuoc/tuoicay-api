@@ -22,21 +22,16 @@ final class S3StorageService implements ImageStorage {
             "[0-9]{4}/[0-9]{2}/[0-9]{2}/[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}[.](jpg|png)");
 
     private final S3Client client;
-    private final LocalStorageService local;
     private final String bucket;
     private final String owner;
-    private final boolean readLocalFirst;
 
-    S3StorageService(S3Client client, LocalStorageService local, String bucket,
-                     String owner, boolean readLocalFirst) {
+    S3StorageService(S3Client client, String bucket, String owner) {
         if (bucket.isBlank() || !owner.matches("[0-9]{12}")) {
             throw new IllegalArgumentException("Check S3_BUCKET and S3_EXPECTED_OWNER");
         }
         this.client = client;
-        this.local = local;
         this.bucket = bucket;
         this.owner = owner;
-        this.readLocalFirst = readLocalFirst;
     }
 
     private static String key(String path) {
@@ -62,13 +57,8 @@ final class S3StorageService implements ImageStorage {
 
     @Override
     public Resource load(String path) {
-        String objectKey = key(path);
-        if (readLocalFirst) {
-            Resource file = local.load(path);
-            if (file.exists()) return file;
-        }
         var request = GetObjectRequest.builder().bucket(bucket).expectedBucketOwner(owner)
-                .key(objectKey).build();
+                .key(key(path)).build();
         try {
             byte[] data = client.getObjectAsBytes(request).asByteArray();
             // MediaTypeFactory trong AnalysisController cần đuôi file.

@@ -3,6 +3,7 @@ package com.tramvuon.api.storage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
@@ -14,6 +15,7 @@ import java.nio.file.Path;
 
 /** Stores images under app.storage.dir using the same relative paths as S3. */
 @Service
+@ConditionalOnProperty(prefix = "app.storage.s3", name = "enabled", havingValue = "false", matchIfMissing = true)
 public class LocalStorageService implements ImageStorage {
 
     private static final Logger log = LoggerFactory.getLogger(LocalStorageService.class);
