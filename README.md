@@ -2,21 +2,26 @@
 
 ## Lưu ảnh phân tích
 
-`AnalysisService` dùng `ImageStorage`. Cấu hình mặc định ghi vào ổ đĩa kể cả khi
-`SPRING_PROFILES_ACTIVE=prod`. Chọn nơi lưu ảnh độc lập với nơi chạy PostgreSQL.
+`AnalysisService` dùng một `ImageStorage` duy nhất. Chọn nơi lưu ảnh độc lập với
+profile của Spring và nơi chạy PostgreSQL.
+
+- `S3_ENABLED=true` → backend đọc, ghi và xóa ảnh trực tiếp trên S3. Spring không
+  khởi tạo `LocalStorageService`. Nếu S3 thiếu ảnh hoặc gặp lỗi, API trả lỗi ngay.
+- `S3_ENABLED=false` hoặc chưa đặt → backend chỉ dùng thư mục `STORAGE_DIR`
+  và không khởi tạo S3 client.
+
+Đổi chế độ vẫn giữ lịch sử phân tích trong PostgreSQL. Backend không tự sao chép
+hay xóa file khi đổi chế độ. Ảnh chỉ có trên máy sẽ không hiển thị khi bật S3.
 
 | Biến trong `.env` | Mặc định | Ý nghĩa |
 | --- | --- | --- |
 | `STORAGE_DIR` | `storage/uploads` | Thư mục gốc của ảnh local, tính từ thư mục chạy backend. |
-| `S3_ENABLED` | `false` | Khi bật, ảnh mới chỉ được ghi lên S3. |
+| `S3_ENABLED` | `false` | Bật S3 cho mọi thao tác với ảnh. |
 | `S3_BUCKET` | Trống | Dùng giá trị output `imagesBucketName` của `TuoicayInfraStack`. |
 | `S3_REGION` | `ap-southeast-2` | Region của bucket. |
 | `S3_EXPECTED_OWNER` | Trống | ID tài khoản AWS sở hữu bucket, gồm 12 chữ số. |
-| `S3_READ_LOCAL_FIRST` | `true` | Khi bật S3, ưu tiên đọc bản local nếu tồn tại để tiếp tục xem ảnh cũ trong lúc chuyển dữ liệu. |
 
 Chạy từ thư mục chứa `pom.xml` và `.env`. Khởi động lại backend sau khi thay đổi cấu hình.
-Khi tắt S3, ứng dụng không khởi tạo S3 client. Khi bật S3, Spring chọn bean
-`s3ImageStorage` nhờ `@Primary`, đồng thời giữ `LocalStorageService` để đọc ảnh cũ.
 
 ### Đường dẫn và quyền truy cập
 
@@ -47,23 +52,16 @@ cấu hình Spring và S3 giả lập. Không cần truy cập bucket. Một s�
 cấu hình sai và kiểm tra việc Spring từ chối khởi động. `/api/health` kiểm tra kết nối
 database, không xác nhận quyền S3.
 
-### Chuyển ảnh sang S3 khi sẵn sàng
+### Kiểm tra với bucket thật
 
-1. Sao lưu database và thư mục ảnh. Đối chiếu các đường dẫn trong `analyses` với
-   file thực tế, ghi nhận ảnh thiếu và giữ lại bản sao local.
-2. Dùng đúng danh tính của backend để thử ghi, đọc lại và xóa một ảnh thử riêng
-   dưới `uploads/`. Kiểm tra nội dung byte và quyền trước khi bật ghi ảnh thật.
-3. Chạy một backend với `S3_ENABLED=true` và `S3_READ_LOCAL_FIRST=true`.
-   Kiểm tra một ảnh cũ, một ảnh mới và quyền truy cập từ tài khoản khác. Đảm bảo
-   máy chạy backend vẫn đọc được thư mục ảnh cũ. Nếu nhiều máy cùng phục vụ,
-   chuyển hết ảnh trước khi điều hướng người dùng sang máy không có bản local.
-4. Sao chép từng file còn tồn tại theo key `uploads/<image_path>`, tránh ghi đè
-   object đã có. Đối chiếu số lượng và checksum từng ảnh. Giữ nguyên đường dẫn
-   trong PostgreSQL. Sau khi đối chiếu xong, đặt `S3_READ_LOCAL_FIRST=false`,
-   khởi động lại rồi kiểm tra lịch sử và ảnh mới.
-5. Nếu cần quay lại local, tạm ngừng upload, chép các ảnh chỉ có trên S3 về đúng
-   đường dẫn dưới `STORAGE_DIR`, kiểm tra rồi mới đặt `S3_ENABLED=false`.
-   Việc đổi cấu hình không tự sao chép hay xóa ảnh.
+1. Kiểm tra quyền ghi, đọc và xóa một ảnh thử riêng dưới `uploads/` bằng đúng
+   danh tính AWS mà backend sử dụng.
+2. Điền bucket, region và ID chủ sở hữu trong `.env`. Đặt `S3_ENABLED=true`
+   rồi khởi động lại backend.
+3. Phân tích một ảnh mới. Kiểm tra object `uploads/<image_path>` trong bucket
+   và xác nhận thư mục `STORAGE_DIR` không có thêm ảnh.
+4. Mở lại ảnh từ lịch sử bằng tài khoản đã tải lên. Kiểm tra tài khoản khác
+   không xem được ảnh đó.
 
 Nếu S3 trả 404 khi đọc ảnh, API trả 404. Nếu S3 trả 403 hoặc SDK gặp lỗi kết nối,
 API trả 502. Khi thiếu quyền `s3:ListBucket`, một key không tồn tại cũng có thể trả
