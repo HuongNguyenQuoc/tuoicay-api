@@ -12,7 +12,7 @@ import com.tramvuon.api.device.DeviceRepository;
 import com.tramvuon.api.settings.UserSettings;
 import com.tramvuon.api.settings.UserSettingsRepository;
 import com.tramvuon.api.sse.SseService;
-import com.tramvuon.api.storage.LocalStorageService;
+import com.tramvuon.api.storage.ImageStorage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.Resource;
@@ -34,7 +34,7 @@ import java.util.stream.Collectors;
  * <pre>
  * analyze()                      (no transaction: slow work must not hold a DB connection)
  *   1. check device owner        404 if not yours
- *   2. save image to disk        storage/uploads/2026/12/16/uuid.jpg
+ *   2. save image                image_path = 2026/12/16/uuid.jpg
  *   3. ask the AI                mock or http        (fails → delete image, 400/502)
  *   4. apply user rules          DiagnosisRules
  *   5. save rows                 1 transaction: analyses + leaf_detections
@@ -55,7 +55,7 @@ public class AnalysisService {
     private final DeviceRepository deviceRepository;
     private final DeviceCommandRepository deviceCommandRepository;
     private final CommandService commandService;
-    private final LocalStorageService storage;
+    private final ImageStorage storage;
     private final AiClient aiClient;
     private final SseService sseService;
     private final JsonMapper jsonMapper;
@@ -69,7 +69,7 @@ public class AnalysisService {
                            DeviceRepository deviceRepository,
                            DeviceCommandRepository deviceCommandRepository,
                            CommandService commandService,
-                           LocalStorageService storage,
+                           ImageStorage storage,
                            AiClient aiClient,
                            SseService sseService,
                            JsonMapper jsonMapper,
@@ -100,23 +100,19 @@ public class AnalysisService {
 
         String imagePath = storage.save(image, extension);
         long start = System.currentTimeMillis();
-        AiResult ai;
+        Analysis analysis;
+        DiagnosisRules.Diagnosis d;
         try {
-            ai = aiClient.analyze(image, "photo." + extension);
+            AiResult ai = aiClient.analyze(image, "photo." + extension);
+            Map<String, DiseaseClass> classes = classesByCode();
+            DiagnosisRules.Thresholds thresholds = thresholds(userId);
+            d = DiagnosisRules.diagnose(ai, thresholds, classes.values());
+            int durationMs = (int) (System.currentTimeMillis() - start);
+            analysis = tx.execute(_ -> save(userId, deviceId, source, imagePath, ai, d, thresholds, durationMs));
         } catch (AiException e) {
             storage.delete(imagePath);
             throw new ResponseStatusException(e.isBadImage() ? HttpStatus.BAD_REQUEST : HttpStatus.BAD_GATEWAY,
                     e.getMessage());
-        }
-
-        Map<String, DiseaseClass> classes = classesByCode();
-        DiagnosisRules.Thresholds thresholds = thresholds(userId);
-        DiagnosisRules.Diagnosis d = DiagnosisRules.diagnose(ai, thresholds, classes.values());
-        int durationMs = (int) (System.currentTimeMillis() - start);
-
-        Analysis analysis;
-        try {
-            analysis = tx.execute(_ -> save(userId, deviceId, source, imagePath, ai, d, thresholds, durationMs));
         } catch (RuntimeException e) {
             storage.delete(imagePath);
             throw e;
@@ -153,7 +149,7 @@ public class AnalysisService {
         return toResponse(findOwned(userId, id), classesByCode());
     }
 
-    @Transactional(readOnly = true)
+    // Complete the ownership lookup before any potentially slow storage read.
     public Resource image(Integer userId, Integer id) {
         Resource resource = storage.load(findOwned(userId, id).getImagePath());
         if (!resource.exists()) {
