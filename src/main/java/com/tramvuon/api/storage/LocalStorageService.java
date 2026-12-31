@@ -11,15 +11,10 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDate;
-import java.util.UUID;
 
-/**
- * Saves uploaded photos on the local disk: {app.storage.dir}/2026/12/16/<uuid>.jpg
- * The DB stores only the RELATIVE path ("2026/12/16/<uuid>.jpg"), so the folder can move later (e.g. to S3 in phase D).
- */
+/** Stores images under app.storage.dir using the same relative paths as S3. */
 @Service
-public class LocalStorageService {
+public class LocalStorageService implements ImageStorage {
 
     private static final Logger log = LoggerFactory.getLogger(LocalStorageService.class);
 
@@ -30,10 +25,9 @@ public class LocalStorageService {
     }
 
     /** @param extension "jpg" or "png" */
+    @Override
     public String save(byte[] data, String extension) {
-        LocalDate today = LocalDate.now();
-        String relative = "%d/%02d/%02d/%s.%s".formatted(
-                today.getYear(), today.getMonthValue(), today.getDayOfMonth(), UUID.randomUUID(), extension);
+        String relative = ImageStorage.newPath(extension);
         Path target = resolve(relative);
         try {
             Files.createDirectories(target.getParent());
@@ -44,10 +38,12 @@ public class LocalStorageService {
         return relative;
     }
 
+    @Override
     public Resource load(String relative) {
         return new FileSystemResource(resolve(relative));
     }
 
+    @Override
     public void delete(String relative) {
         try {
             Files.deleteIfExists(resolve(relative));
