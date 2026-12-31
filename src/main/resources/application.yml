@@ -56,6 +56,12 @@ app:
     subscribe-topic: ${MQTT_SUBSCRIBE_TOPIC:tuoicaytt/#}
 
   storage:
+    s3:
+      enabled: ${S3_ENABLED:false}
+      bucket: ${S3_BUCKET:}
+      region: ${S3_REGION:ap-southeast-2}
+      owner: ${S3_EXPECTED_OWNER:}
+      read-local-first: ${S3_READ_LOCAL_FIRST:true}
     dir: ${STORAGE_DIR:storage/uploads}   # ảnh tải lên (storage/ đã nằm trong .gitignore)
 
   ai:
