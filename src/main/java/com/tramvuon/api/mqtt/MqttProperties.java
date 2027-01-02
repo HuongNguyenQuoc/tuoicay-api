@@ -7,8 +7,12 @@ public record MqttProperties(
         boolean enabled,
         String brokerUrl,
         String clientId,
-        String username,
-        String password,
-        String subscribeTopic
+        String topicPrefix,
+        String caPath,
+        String certificatePath,
+        String privateKeyPath
 ) {
+    public String subscribeTopic() {
+        return topicPrefix + "/telemetry";
+    }
 }
